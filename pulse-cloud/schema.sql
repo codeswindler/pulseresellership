@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS leads (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  request_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+  full_name VARCHAR(120) NOT NULL,
+  company VARCHAR(120) NOT NULL DEFAULT '',
+  email VARCHAR(254) NOT NULL DEFAULT '',
+  phone VARCHAR(40) NOT NULL DEFAULT '',
+  interest VARCHAR(100) NOT NULL,
+  message TEXT NOT NULL,
+  source ENUM('Website', 'Admin') NOT NULL,
+  status ENUM('New', 'Contacted', 'Qualified', 'Won', 'Closed') NOT NULL DEFAULT 'New',
+  notes TEXT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX lead_status_id (status, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
