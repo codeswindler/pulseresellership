@@ -1,6 +1,7 @@
 const header = document.querySelector(".header");
 const menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#navigation");
+const compactNavigation = window.matchMedia("(max-width: 56rem)");
 const enquiry = document.querySelector("#enquiry");
 const interest = document.querySelector("#interest");
 const tabs = [...document.querySelectorAll("[data-tab]")];
@@ -21,8 +22,23 @@ menuButton.addEventListener("click", () => {
 });
 
 navigation.addEventListener("click", (event) => {
-  if (event.target.closest("a")) setMenu(false);
+  const link = event.target.closest("a");
+  if (!link || !compactNavigation.matches) return;
+  setMenu(false);
+  if (event.detail === 0 && link.hash) {
+    const section = document.getElementById(link.hash.slice(1));
+    const target = section?.querySelector("h2") ?? section;
+    if (target) {
+      target.tabIndex = -1;
+      requestAnimationFrame(() => target.focus({preventScroll: true}));
+    }
+  }
 });
+
+document.addEventListener("click", (event) => {
+  if (!header.contains(event.target) && menuButton.getAttribute("aria-expanded") === "true") setMenu(false);
+});
+compactNavigation.addEventListener("change", () => setMenu(false));
 
 header.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && menuButton.getAttribute("aria-expanded") === "true") {

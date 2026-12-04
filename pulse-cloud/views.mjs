@@ -81,10 +81,13 @@ export function adminList({ rows, search, status, pageNumber, hasMore }) {
       <div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option>${options(statuses, status)}</select></div>
       <button class="button button-secondary" type="submit">Filter</button>
     </form>
-    ${rows.length ? `<div class="desk-table" role="region" aria-label="Lead results" tabindex="0"><table><thead><tr><th scope="col">Lead</th><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Source</th><th scope="col">Received (EAT)</th></tr></thead>
-    <tbody>${rows.map(row => `<tr>
-      <th scope="row"><a href="/admin/leads/${row.id}">${e(row.full_name)}</a>${row.company ? `<small>${e(row.company)}</small>` : ""}</th>
-      <td>${e(row.interest)}</td><td><span class="desk-status">${e(row.status)}</span></td><td>${e(row.source)}</td><td>${e(formatDate(row.created_at_epoch))}</td>
+    ${rows.length ? `<div class="desk-table" role="region" aria-label="Lead results" tabindex="0"><table role="table"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Lead</th><th scope="col" role="columnheader">Service</th><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader">Source</th><th scope="col" role="columnheader">Received (EAT)</th></tr></thead>
+    <tbody role="rowgroup">${rows.map(row => `<tr role="row">
+      <th class="desk-lead-name" scope="row" role="rowheader"><a href="/admin/leads/${row.id}">${e(row.full_name)}</a>${row.company ? `<small>${e(row.company)}</small>` : ""}</th>
+      <td class="desk-lead-service" role="cell">${e(row.interest)}</td>
+      <td class="desk-lead-status" role="cell"><span class="desk-status">${e(row.status)}</span></td>
+      <td class="desk-lead-source" role="cell"><span class="desk-cell-label" aria-hidden="true">Source</span>${e(row.source)}</td>
+      <td class="desk-lead-date" role="cell"><span class="desk-cell-label" aria-hidden="true">Received (EAT)</span>${e(formatDate(row.created_at_epoch))}</td>
     </tr>`).join("")}</tbody></table></div>` : '<p class="desk-empty">No leads match these filters.</p>'}
     <nav class="desk-pages" aria-label="Lead pages">
       ${pageNumber > 1 ? `<a href="${e(changePage(pageNumber - 1))}">Previous page</a>` : ""}

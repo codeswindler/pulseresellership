@@ -33,6 +33,7 @@
 .desk-table thead { background: #eaf6ff; }
 .desk-table tbody tr + tr { border-top: 1px solid var(--line); }
 .desk-table small { display: block; color: var(--muted); font-weight: 400; }
+.desk-cell-label { display: none; }
 .desk-table a, .desk > a, .desk-pages a { color: var(--accent); font-weight: 800; text-underline-offset: .2em; }
 .desk-status { display: inline-block; width: max-content; background: #dcefff; color: #113c5a; padding: .15rem .7rem; border-radius: 2rem; font-weight: 800; }
 .desk-empty, .desk-notice { padding: .8rem 1rem; margin: .6rem 0; background: #e7f5ff; border-radius: .5rem; color: #153b5f; }
@@ -45,7 +46,43 @@
 .desk-pages { margin-top: 1rem; }
 
 @media (max-width: 44rem) {
-  .service-detail-grid, .service-more ul, .desk-detail { grid-template-columns: 1fr; }
-  .desk-filters { grid-template-columns: 1fr auto; }
+  .admin-page, .service-page {
+    display: grid;
+    grid-template: auto 1fr auto / minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+  .secondary-nav { display: flex; align-items: center; min-height: 2.75rem; }
+  .service-intro { padding-block: 2.45rem 2.6rem; }
+  .service-intro h1 { font-size: clamp(2.05rem, 8.4vw, 3.75rem); text-wrap: pretty; }
+  .service-detail-grid, .service-more ul, .desk-detail { grid-template-columns: minmax(0, 1fr); }
+  .service-more li > a, .service-prepare > a, .desk-pages > a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .desk input, .desk select, .desk-filters button { min-height: 3rem; }
+  .desk-filters { grid-template-columns: minmax(0, 1fr) auto; }
   .desk-filters > :first-child { grid-column: 1 / -1; }
+  .desk-table { overflow-x: visible; }
+  .desk-table table, .desk-table tbody { display: block; width: 100%; min-width: 0; }
+  .desk-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .desk-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "lead status" "service service" "source date";
+    align-items: start;
+    gap: .35rem .6rem;
+    padding: .7rem .9rem;
+  }
+  .desk-table th, .desk-table td { min-width: 0; padding: 0; overflow-wrap: anywhere; }
+  .desk-lead-name { grid-area: lead; }
+  .desk-lead-name a { display: flex; min-height: 2.75rem; align-items: center; }
+  .desk-lead-service { grid-area: service; }
+  .desk-lead-status { grid-area: status; justify-self: end; align-self: start; margin-top: .45rem; }
+  .desk-lead-status .desk-status { max-width: 100%; }
+  .desk-lead-source { grid-area: source; }
+  .desk-table .desk-lead-date { grid-area: date; text-align: right; }
+  .desk-lead-source, .desk-lead-date { color: var(--muted); font-size: .875rem; }
+  .desk-cell-label { display: block; font-size: .8rem; font-weight: 750; }
+}
+
+@media (max-width: 38rem) {
+  .service-intro .actions .button, .desk-panel button, .desk-manual button { width: 100%; }
 }
