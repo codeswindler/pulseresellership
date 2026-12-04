@@ -28,6 +28,50 @@ The eight service pages have separate titles, search descriptions and page URLs.
 
 Run `npm test` for the service metadata and private-page escaping checks.
 
+## First deployment on a shared VPS
+
+Use a dedicated, non-root Linux user with Git, Node.js 22.13 or newer, npm, PM2, curl, iproute2's `ss`, and at least 300 MiB of free space under the user's home. Give Pulse Cloud a new MySQL database named `pulsecloudresellership`. Have the database administrator provision local TCP accounts with distinct passwords and exactly these database privileges:
+
+| Account | Privileges on `pulsecloudresellership.*` |
+| --- | --- |
+| `pulsecloud_migrate` | CREATE, SELECT |
+| `pulsecloud_app` | SELECT, INSERT, UPDATE |
+
+The administrator should confirm the schema and account names are unused before provisioning. The installer refuses an existing install directory, an occupied app port, a nonempty schema or accounts with wider grants. It does not manage database users or grants.
+
+For a fresh local MySQL instance or a verified unused schema and usernames, the administrator can adapt this SQL. Replace both password placeholders through the administrator's private credential workflow. Run each statement separately and stop on any conflict.
+
+```sql
+CREATE DATABASE pulsecloudresellership CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'pulsecloud_migrate'@'127.0.0.1' IDENTIFIED BY '<unique migration password>';
+CREATE USER 'pulsecloud_app'@'127.0.0.1' IDENTIFIED BY '<different runtime password>';
+GRANT CREATE, SELECT ON pulsecloudresellership.* TO 'pulsecloud_migrate'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE ON pulsecloudresellership.* TO 'pulsecloud_app'@'127.0.0.1';
+```
+
+Open `deploy-vps.paste.sh` and paste the entire block into the dedicated user's SSH terminal. It fetches the pinned, previously verified public Git commit, installs dependencies locally, runs the tests, migrates the empty schema, then starts only Pulse Cloud. It writes private settings under that user's `.pulsecloud-resellership/` directory. The final health check confirms that the expected PM2 process owns the loopback listener. On failure the installer stops only its own Pulse Cloud app if it started it, keeps the files and database for review, and never drops or overwrites an existing database.
+
+The installer does not make the site public, change firewall or TLS settings, reload a proxy, or register a boot service. Review the listener first. Then add a dedicated HTTPS host in the VPS's existing proxy, verify that hostname does not already belong to another app, validate the full proxy configuration, and review its reload separately. Before accepting public leads, turn on `TRUST_PROXY=1` only if that proxy overwrites the forwarded IP header, as described above, then restart only the isolated Pulse Cloud worker. The script's final output contains the exact command to stop only Pulse Cloud. PM2 stores its own process list, but an app-specific boot service must be configured separately if reboot persistence is required.
+
+Confirm the private application before changing public routing. If you selected a different port, substitute it in the command:
+
+```bash
+curl --noproxy '*' -fsS http://127.0.0.1:43173/healthz
+```
+
+The output should be `ok`. If the server uses Nginx, put the following location inside the dedicated HTTPS virtual host for the marketing domain. Keep all existing virtual hosts in place.
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:43173;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Run `nginx -t` before reloading through the existing service manager. Stop on a hostname conflict or any validation error. After the reload, check the existing sites again, verify the new public `/healthz`, and submit a labelled test enquiry to confirm it appears in `/admin`.
+
 ## Competitive benchmark
 
 Reviewed 2026-12-02. This sample covers global communications platforms, channel specialists and regional messaging providers.
